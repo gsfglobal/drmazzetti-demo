@@ -40,10 +40,11 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Adatta URL pubblico al repository attuale
+      - name: Imposta l'indirizzo pubblico del sito
         working-directory: source/mazzetti-demo
         run: |
-          sed -i 's|https://gsfglobal.github.io/mazzetti-demo|https://gsfglobal.github.io/drmazzetti-demo|g' src/content/site.ts
+          sed -i 's|https://gsfglobal.github.io/mazzetti-demo|https://www.drvincenzomazzetti.it|g' src/content/site.ts
+          grep -q 'https://www.drvincenzomazzetti.it' src/content/site.ts
 
       - name: Installa le dipendenze
         working-directory: source/mazzetti-demo
@@ -52,12 +53,14 @@ jobs:
       - name: Genera il sito statico
         working-directory: source/mazzetti-demo
         env:
-          BASE_PATH: /drmazzetti-demo
+          # Dominio proprio: il sito sta nella radice, quindi nessun sotto-percorso
+          BASE_PATH: ""
           NEXT_TELEMETRY_DISABLED: "1"
         run: |
           npm run build
           test -f out/index.html
           touch out/.nojekyll
+          echo "www.drvincenzomazzetti.it" > out/CNAME
 
       - name: Configura GitHub Pages
         uses: actions/configure-pages@v5
